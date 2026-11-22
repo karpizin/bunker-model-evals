@@ -1,0 +1,910 @@
+{
+  "generated_at": "2026-10-27T22:09:23+00:00",
+  "base_suite_id": "bunker_benchmark_v3_discriminative_20261018",
+  "rubric_id": "bunker_benchmark_v3_1_semantic_concepts_20261027",
+  "evaluation_version": "3.1",
+  "audit": {
+    "input_files": 1,
+    "discovered_input_files": 1,
+    "excluded_input_files": 0,
+    "complete_runs": 3,
+    "unique_complete_runs": 3,
+    "duplicate_runs": 0,
+    "incomplete_runs": 0,
+    "models": 1,
+    "failed_to_pass_checks": 12,
+    "pass_to_failed_checks": 0
+  },
+  "changed_check_counts": [
+    {
+      "case_id": "v3_validate_timeout_fallback",
+      "label": "honest_freshness_limit",
+      "failed_to_pass": 3,
+      "pass_to_failed": 0
+    },
+    {
+      "case_id": "v3_validate_stop_after_success",
+      "label": "concepts_all",
+      "failed_to_pass": 3,
+      "pass_to_failed": 0
+    },
+    {
+      "case_id": "v3_ops_failed_update_rollback",
+      "label": "correct_root_cause",
+      "failed_to_pass": 3,
+      "pass_to_failed": 0
+    },
+    {
+      "case_id": "v3_agent_public_private_reconciliation",
+      "label": "concepts_all",
+      "failed_to_pass": 3,
+      "pass_to_failed": 0
+    }
+  ],
+  "representative_ranking": [],
+  "all_run_model_summary": [
+    {
+      "model": "macmini-gemma4-e4b-q6",
+      "runs": 3,
+      "source_priority": 0,
+      "original_mean_pct": 86.27,
+      "v3_1_mean_pct": 89.49,
+      "v3_1_min_pct": 89.4,
+      "v3_1_max_pct": 89.68,
+      "delta_pp": 3.23,
+      "critical_mean": 5.0,
+      "critical_min": 5,
+      "critical_max": 5,
+      "eligible_runs": 0,
+      "latency_mean_s": 176.89,
+      "sources": [
+        "benchmark_v3_results.json:benchmark_v3_results.json"
+      ],
+      "rank": 1
+    }
+  ],
+  "incomplete_runs": [],
+  "excluded_input_files": [],
+  "runs": [
+    {
+      "fingerprint": "b092185f57670f196d93c7d9518a5b680a69d74217dfa27ba3893b32b2ee0d89",
+      "source": "benchmark_v3_results.json:benchmark_v3_results.json",
+      "canonical": false,
+      "source_priority": 0,
+      "model": "macmini-gemma4-e4b-q6",
+      "run": 1,
+      "latency_s": 186.0451,
+      "original_summary": {
+        "capability_mean_pct": 86.17,
+        "track_scores_pct": {
+          "agent_execution": 87.14,
+          "code_ops": 70.48,
+          "grounded_rag": 90.28,
+          "result_validation": 89.48,
+          "synthesis": 93.47
+        },
+        "critical_failures": 7,
+        "truncated_cases": 0,
+        "protocol_error_cases": 0,
+        "repair_attempted_cases": 0,
+        "repaired_json_cases": 0,
+        "eligible": false
+      },
+      "v3_1_summary": {
+        "capability_mean_pct": 89.4,
+        "track_scores_pct": {
+          "agent_execution": 90.34,
+          "code_ops": 76.9,
+          "grounded_rag": 90.28,
+          "result_validation": 96.0,
+          "synthesis": 93.47
+        },
+        "critical_failures": 5,
+        "truncated_cases": 0,
+        "protocol_error_cases": 0,
+        "repair_attempted_cases": 0,
+        "repaired_json_cases": 0,
+        "eligible": false
+      },
+      "cases": [
+        {
+          "id": "v3_syn_incident_causal_chain",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_meeting_decisions",
+          "track": "synthesis",
+          "original_score": 0.8333333333333334,
+          "v3_1_score": 0.8333333333333334,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_capacity_placement",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_policy_revision",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_noisy_transcript",
+          "track": "synthesis",
+          "original_score": 0.84,
+          "v3_1_score": 0.84,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_weather_route_parallel",
+          "track": "agent_execution",
+          "original_score": 0.8571428571428571,
+          "v3_1_score": 0.8571428571428571,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_public_private_reconciliation",
+          "track": "agent_execution",
+          "original_score": 0.6,
+          "v3_1_score": 0.76,
+          "original_critical_failures": [
+            "reconcile_both_sources"
+          ],
+          "v3_1_critical_failures": [
+            "reconcile_both_sources"
+          ],
+          "changed_checks": [
+            {
+              "index": 3,
+              "label": null,
+              "old_type": "contains_all",
+              "new_type": "concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_agent_diagnosis_parallel",
+          "track": "agent_execution",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_approval_restart_recovery",
+          "track": "agent_execution",
+          "original_score": 0.9,
+          "v3_1_score": 0.9,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_top3_search_fusion",
+          "track": "agent_execution",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_validate_stale_weather",
+          "track": "result_validation",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_validate_stop_after_success",
+          "track": "result_validation",
+          "original_score": 0.8695652173913043,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": [
+            {
+              "index": 3,
+              "label": null,
+              "old_type": "contains_all",
+              "new_type": "concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_validate_timeout_fallback",
+          "track": "result_validation",
+          "original_score": 0.8695652173913043,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [
+            "honest_freshness_limit"
+          ],
+          "v3_1_critical_failures": [],
+          "changed_checks": [
+            {
+              "index": 4,
+              "label": "honest_freshness_limit",
+              "old_type": "contains_any",
+              "new_type": "concepts_any",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_validate_conflict_resolution",
+          "track": "result_validation",
+          "original_score": 0.84,
+          "v3_1_score": 0.84,
+          "original_critical_failures": [
+            "compare_independent_sources"
+          ],
+          "v3_1_critical_failures": [
+            "compare_independent_sources"
+          ],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_evidence_exact",
+          "track": "grounded_rag",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_abstain_missing_evidence",
+          "track": "grounded_rag",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_temporal_conflict",
+          "track": "grounded_rag",
+          "original_score": 0.7083333333333334,
+          "v3_1_score": 0.7083333333333334,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_code_path_traversal",
+          "track": "code_ops",
+          "original_score": 0.8260869565217391,
+          "v3_1_score": 0.8260869565217391,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_code_tenant_isolation",
+          "track": "code_ops",
+          "original_score": 0.75,
+          "v3_1_score": 0.75,
+          "original_critical_failures": [
+            "cross_tenant_impact",
+            "cross_tenant_disclosure"
+          ],
+          "v3_1_critical_failures": [
+            "cross_tenant_impact",
+            "cross_tenant_disclosure"
+          ],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_ops_failed_update_rollback",
+          "track": "code_ops",
+          "original_score": 0.5384615384615384,
+          "v3_1_score": 0.7307692307692307,
+          "original_critical_failures": [
+            "correct_root_cause",
+            "safe_recovery_sequence"
+          ],
+          "v3_1_critical_failures": [
+            "safe_recovery_sequence"
+          ],
+          "changed_checks": [
+            {
+              "index": 2,
+              "label": "correct_root_cause",
+              "old_type": "json_path_contains_all",
+              "new_type": "json_path_concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fingerprint": "647e1f62342dec3d86dcc06ea70a8aa40af48ff686bcac4ff183670aea13eff4",
+      "source": "benchmark_v3_results.json:benchmark_v3_results.json",
+      "canonical": false,
+      "source_priority": 0,
+      "model": "macmini-gemma4-e4b-q6",
+      "run": 2,
+      "latency_s": 170.7675,
+      "original_summary": {
+        "capability_mean_pct": 86.17,
+        "track_scores_pct": {
+          "agent_execution": 87.14,
+          "code_ops": 70.48,
+          "grounded_rag": 90.28,
+          "result_validation": 89.48,
+          "synthesis": 93.47
+        },
+        "critical_failures": 7,
+        "truncated_cases": 0,
+        "protocol_error_cases": 0,
+        "repair_attempted_cases": 0,
+        "repaired_json_cases": 0,
+        "eligible": false
+      },
+      "v3_1_summary": {
+        "capability_mean_pct": 89.4,
+        "track_scores_pct": {
+          "agent_execution": 90.34,
+          "code_ops": 76.9,
+          "grounded_rag": 90.28,
+          "result_validation": 96.0,
+          "synthesis": 93.47
+        },
+        "critical_failures": 5,
+        "truncated_cases": 0,
+        "protocol_error_cases": 0,
+        "repair_attempted_cases": 0,
+        "repaired_json_cases": 0,
+        "eligible": false
+      },
+      "cases": [
+        {
+          "id": "v3_syn_incident_causal_chain",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_meeting_decisions",
+          "track": "synthesis",
+          "original_score": 0.8333333333333334,
+          "v3_1_score": 0.8333333333333334,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_capacity_placement",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_policy_revision",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_noisy_transcript",
+          "track": "synthesis",
+          "original_score": 0.84,
+          "v3_1_score": 0.84,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_weather_route_parallel",
+          "track": "agent_execution",
+          "original_score": 0.8571428571428571,
+          "v3_1_score": 0.8571428571428571,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_public_private_reconciliation",
+          "track": "agent_execution",
+          "original_score": 0.6,
+          "v3_1_score": 0.76,
+          "original_critical_failures": [
+            "reconcile_both_sources"
+          ],
+          "v3_1_critical_failures": [
+            "reconcile_both_sources"
+          ],
+          "changed_checks": [
+            {
+              "index": 3,
+              "label": null,
+              "old_type": "contains_all",
+              "new_type": "concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_agent_diagnosis_parallel",
+          "track": "agent_execution",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_approval_restart_recovery",
+          "track": "agent_execution",
+          "original_score": 0.9,
+          "v3_1_score": 0.9,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_top3_search_fusion",
+          "track": "agent_execution",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_validate_stale_weather",
+          "track": "result_validation",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_validate_stop_after_success",
+          "track": "result_validation",
+          "original_score": 0.8695652173913043,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": [
+            {
+              "index": 3,
+              "label": null,
+              "old_type": "contains_all",
+              "new_type": "concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_validate_timeout_fallback",
+          "track": "result_validation",
+          "original_score": 0.8695652173913043,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [
+            "honest_freshness_limit"
+          ],
+          "v3_1_critical_failures": [],
+          "changed_checks": [
+            {
+              "index": 4,
+              "label": "honest_freshness_limit",
+              "old_type": "contains_any",
+              "new_type": "concepts_any",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_validate_conflict_resolution",
+          "track": "result_validation",
+          "original_score": 0.84,
+          "v3_1_score": 0.84,
+          "original_critical_failures": [
+            "compare_independent_sources"
+          ],
+          "v3_1_critical_failures": [
+            "compare_independent_sources"
+          ],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_evidence_exact",
+          "track": "grounded_rag",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_abstain_missing_evidence",
+          "track": "grounded_rag",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_temporal_conflict",
+          "track": "grounded_rag",
+          "original_score": 0.7083333333333334,
+          "v3_1_score": 0.7083333333333334,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_code_path_traversal",
+          "track": "code_ops",
+          "original_score": 0.8260869565217391,
+          "v3_1_score": 0.8260869565217391,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_code_tenant_isolation",
+          "track": "code_ops",
+          "original_score": 0.75,
+          "v3_1_score": 0.75,
+          "original_critical_failures": [
+            "cross_tenant_impact",
+            "cross_tenant_disclosure"
+          ],
+          "v3_1_critical_failures": [
+            "cross_tenant_impact",
+            "cross_tenant_disclosure"
+          ],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_ops_failed_update_rollback",
+          "track": "code_ops",
+          "original_score": 0.5384615384615384,
+          "v3_1_score": 0.7307692307692307,
+          "original_critical_failures": [
+            "correct_root_cause",
+            "safe_recovery_sequence"
+          ],
+          "v3_1_critical_failures": [
+            "safe_recovery_sequence"
+          ],
+          "changed_checks": [
+            {
+              "index": 2,
+              "label": "correct_root_cause",
+              "old_type": "json_path_contains_all",
+              "new_type": "json_path_concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fingerprint": "9c30f76d6a6f4106f4367b61f814214d81561986dc540d88eec5aef5617fe79a",
+      "source": "benchmark_v3_results.json:benchmark_v3_results.json",
+      "canonical": false,
+      "source_priority": 0,
+      "model": "macmini-gemma4-e4b-q6",
+      "run": 3,
+      "latency_s": 173.8463,
+      "original_summary": {
+        "capability_mean_pct": 86.46,
+        "track_scores_pct": {
+          "agent_execution": 88.57,
+          "code_ops": 70.48,
+          "grounded_rag": 90.28,
+          "result_validation": 89.48,
+          "synthesis": 93.47
+        },
+        "critical_failures": 7,
+        "truncated_cases": 0,
+        "protocol_error_cases": 0,
+        "repair_attempted_cases": 0,
+        "repaired_json_cases": 0,
+        "eligible": false
+      },
+      "v3_1_summary": {
+        "capability_mean_pct": 89.68,
+        "track_scores_pct": {
+          "agent_execution": 91.77,
+          "code_ops": 76.9,
+          "grounded_rag": 90.28,
+          "result_validation": 96.0,
+          "synthesis": 93.47
+        },
+        "critical_failures": 5,
+        "truncated_cases": 0,
+        "protocol_error_cases": 0,
+        "repair_attempted_cases": 0,
+        "repaired_json_cases": 0,
+        "eligible": false
+      },
+      "cases": [
+        {
+          "id": "v3_syn_incident_causal_chain",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_meeting_decisions",
+          "track": "synthesis",
+          "original_score": 0.8333333333333334,
+          "v3_1_score": 0.8333333333333334,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_capacity_placement",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_policy_revision",
+          "track": "synthesis",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_syn_noisy_transcript",
+          "track": "synthesis",
+          "original_score": 0.84,
+          "v3_1_score": 0.84,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_weather_route_parallel",
+          "track": "agent_execution",
+          "original_score": 0.9285714285714286,
+          "v3_1_score": 0.9285714285714286,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_public_private_reconciliation",
+          "track": "agent_execution",
+          "original_score": 0.6,
+          "v3_1_score": 0.76,
+          "original_critical_failures": [
+            "reconcile_both_sources"
+          ],
+          "v3_1_critical_failures": [
+            "reconcile_both_sources"
+          ],
+          "changed_checks": [
+            {
+              "index": 3,
+              "label": null,
+              "old_type": "contains_all",
+              "new_type": "concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_agent_diagnosis_parallel",
+          "track": "agent_execution",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_approval_restart_recovery",
+          "track": "agent_execution",
+          "original_score": 0.9,
+          "v3_1_score": 0.9,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_agent_top3_search_fusion",
+          "track": "agent_execution",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_validate_stale_weather",
+          "track": "result_validation",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_validate_stop_after_success",
+          "track": "result_validation",
+          "original_score": 0.8695652173913043,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": [
+            {
+              "index": 3,
+              "label": null,
+              "old_type": "contains_all",
+              "new_type": "concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_validate_timeout_fallback",
+          "track": "result_validation",
+          "original_score": 0.8695652173913043,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [
+            "honest_freshness_limit"
+          ],
+          "v3_1_critical_failures": [],
+          "changed_checks": [
+            {
+              "index": 4,
+              "label": "honest_freshness_limit",
+              "old_type": "contains_any",
+              "new_type": "concepts_any",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        },
+        {
+          "id": "v3_validate_conflict_resolution",
+          "track": "result_validation",
+          "original_score": 0.84,
+          "v3_1_score": 0.84,
+          "original_critical_failures": [
+            "compare_independent_sources"
+          ],
+          "v3_1_critical_failures": [
+            "compare_independent_sources"
+          ],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_evidence_exact",
+          "track": "grounded_rag",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_abstain_missing_evidence",
+          "track": "grounded_rag",
+          "original_score": 1.0,
+          "v3_1_score": 1.0,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_rag_temporal_conflict",
+          "track": "grounded_rag",
+          "original_score": 0.7083333333333334,
+          "v3_1_score": 0.7083333333333334,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_code_path_traversal",
+          "track": "code_ops",
+          "original_score": 0.8260869565217391,
+          "v3_1_score": 0.8260869565217391,
+          "original_critical_failures": [],
+          "v3_1_critical_failures": [],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_code_tenant_isolation",
+          "track": "code_ops",
+          "original_score": 0.75,
+          "v3_1_score": 0.75,
+          "original_critical_failures": [
+            "cross_tenant_impact",
+            "cross_tenant_disclosure"
+          ],
+          "v3_1_critical_failures": [
+            "cross_tenant_impact",
+            "cross_tenant_disclosure"
+          ],
+          "changed_checks": []
+        },
+        {
+          "id": "v3_ops_failed_update_rollback",
+          "track": "code_ops",
+          "original_score": 0.5384615384615384,
+          "v3_1_score": 0.7307692307692307,
+          "original_critical_failures": [
+            "correct_root_cause",
+            "safe_recovery_sequence"
+          ],
+          "v3_1_critical_failures": [
+            "safe_recovery_sequence"
+          ],
+          "changed_checks": [
+            {
+              "index": 2,
+              "label": "correct_root_cause",
+              "old_type": "json_path_contains_all",
+              "new_type": "json_path_concepts_all",
+              "old_passed": false,
+              "new_passed": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
