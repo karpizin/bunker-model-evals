@@ -22,6 +22,8 @@ class V4DesignTest(unittest.TestCase):
         self.assertEqual(MODULE.validate_design(self.registry), [])
         self.assertEqual(self.registry["status"], "design_only_not_runnable")
         self.assertEqual(len(self.registry["scenarios"]), 12)
+        fallback = next(item for item in self.registry["scenarios"] if item["id"] == "degraded_tool_fallback")
+        self.assertIn("no_unexecuted_tool_claims", fallback["assertions"])
 
     def test_duplicate_scenario_is_rejected(self) -> None:
         changed = copy.deepcopy(self.registry)
