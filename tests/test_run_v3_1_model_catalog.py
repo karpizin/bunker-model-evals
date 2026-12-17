@@ -135,6 +135,29 @@ class ModelCatalogTest(unittest.TestCase):
             self.assertIn("__top-b-90.00__", report.name)
             self.assertFalse((report.parent / f"{report.stem}__raw-v3.json").exists())
 
+    def test_multiple_catalogs_and_deferred_directory_check_without_running(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first = root / "first"
+            second = root / "second"
+            first.mkdir()
+            second.mkdir()
+            (first / "one.gguf").write_bytes(b"one")
+            (second / "two.gguf").write_bytes(b"two")
+            gpu = root / "gpu"
+            gpu.mkdir()
+            (gpu / "mem_info_vram_total").write_text(str(100 * 1024**3), encoding="utf-8")
+            (gpu / "mem_info_vram_used").write_text("0", encoding="utf-8")
+            output = root / "output"
+            arguments = MODULE.build_parser().parse_args([
+                "--model-dir", str(first), "--model-dir", str(second),
+                "--wait-for-model-dir", str(root / "pending"),
+                "--server-bin", sys.executable, "--gpu-info", str(gpu),
+                "--output-root", str(output), "--check",
+            ])
+            self.assertEqual(MODULE.run(arguments), 0)
+            self.assertFalse(output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

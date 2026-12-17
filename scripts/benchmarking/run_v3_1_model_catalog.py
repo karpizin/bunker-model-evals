@@ -16,7 +16,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TextIO
@@ -330,15 +330,29 @@ def _record(writer: csv.writer, file: TextIO, model: str, state: str, detail: st
 
 
 def run(args: argparse.Namespace) -> int:
-    root = args.model_dir.expanduser().resolve()
-    models, skipped = discover_models(root)
+    roots = [path.expanduser().resolve() for path in args.model_dir]
+    pending_dirs = [path.expanduser().resolve() for path in args.wait_for_model_dir]
+    models: list[Model] = []
+    skipped: list[Skipped] = []
+    for root in roots:
+        discovered, ignored = discover_models(root)
+        for model in discovered:
+            if any(model.files == existing.files for existing in models):
+                skipped.append(Skipped(model.files[0], "duplicate_model"))
+                continue
+            if any(model.alias == existing.alias for existing in models):
+                model = replace(model, alias=f"{model.alias} [{model.fingerprint[:8]}]")
+            models.append(model)
+        skipped.extend(ignored)
     for item in skipped:
         print(f"SKIP\t{item.reason}\t{item.path}")
     for model in models:
         print(f"MODEL\t{model.alias}\t{model.size}\t{model.files[0]}")
+    for path in pending_dirs:
+        print(f"WAIT\t{path}")
     if args.list:
         return 0
-    if not models:
+    if not models and not pending_dirs:
         print("No complete standalone GGUF models found", file=sys.stderr)
         return 2
     case_ids, suite_signature = validate_suite()
@@ -349,7 +363,7 @@ def run(args: argparse.Namespace) -> int:
         free = gpu_free_bytes(args.gpu_info)
         feasible = sum(model.size + args.vram_margin_gib * 1024**3 <= free for model in models)
         print(f"Discovered {len(models)} complete model(s); {feasible} fit current GPU headroom; "
-              f"{len(skipped)} skipped file(s)")
+              f"{len(pending_dirs)} pending directorie(s); {len(skipped)} skipped file(s)")
         return 0
 
     output = args.output_root.expanduser().resolve()
@@ -366,7 +380,9 @@ def run(args: argparse.Namespace) -> int:
     completed: list[Path] = []
     failures = 0
     manifest = {
-        "model_dir": str(root), "suite_signature": suite_signature,
+        "model_dirs": [str(path) for path in roots],
+        "wait_for_model_dirs": [str(path) for path in pending_dirs],
+        "suite_signature": suite_signature,
         "suite": str(SUITE), "rubric": str(RUBRIC), "runs": args.runs,
         "models": [{"alias": item.alias, "files": [str(path) for path in item.files],
                     "bytes": item.size, "fingerprint": item.fingerprint,
@@ -380,7 +396,35 @@ def run(args: argparse.Namespace) -> int:
             writer.writerow(["timestamp", "model", "status", "detail"])
         for item in skipped:
             _record(writer, status, str(item.path), "skipped", item.reason)
-        for model in models:
+        index = 0
+        while index < len(models) or pending_dirs:
+            if index == len(models):
+                pending = pending_dirs.pop(0)
+                _record(writer, status, "queue", "waiting_for_models", str(pending))
+                deadline = time.monotonic() + args.wait_seconds
+                while True:
+                    if pending.is_dir():
+                        discovered, ignored = discover_models(pending)
+                        if discovered:
+                            for item in ignored:
+                                skipped.append(item)
+                                _record(writer, status, str(item.path), "skipped", item.reason)
+                            for item in discovered:
+                                if any(item.files == existing.files for existing in models):
+                                    skipped.append(Skipped(item.files[0], "duplicate_model"))
+                                    continue
+                                if any(item.alias == existing.alias for existing in models):
+                                    item = replace(item, alias=f"{item.alias} [{item.fingerprint[:8]}]")
+                                models.append(item)
+                            break
+                    if time.monotonic() >= deadline:
+                        _record(writer, status, "queue", "wait_timeout", str(pending))
+                        failures += 1
+                        break
+                    time.sleep(15)
+                continue
+            model = models[index]
+            index += 1
             run_id = f"v3-1-{model.slug}-{suite_signature}-{args.run_tag}"
             result_dir = output / run_id
             result_path = result_dir / "benchmark_v3_results.json"
@@ -453,6 +497,11 @@ def run(args: argparse.Namespace) -> int:
                 _record(writer, status, model.alias, "rescore_failed", str(rescore_log))
                 failures += 1
 
+        manifest["models"] = [{"alias": item.alias, "files": [str(path) for path in item.files],
+                               "bytes": item.size, "fingerprint": item.fingerprint,
+                               "profile": item.profile} for item in models]
+        manifest["skipped"] = [{"path": str(item.path), "reason": item.reason} for item in skipped]
+        (output / "catalog_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         if completed:
             combined_log = output / "logs/combined.rescore.log"
             command = [sys.executable, str(RESCORER), "--suite", str(SUITE), "--rubric", str(RUBRIC)]
@@ -480,7 +529,12 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=("Run directories keep mutable resume files. Completed results are copied to "
                 "immutable, score-named exports; no GitHub or website publication is automatic."),
     )
-    parser.add_argument("--model-dir", type=Path, required=True, help="Directory to scan recursively for GGUF models")
+    parser.add_argument("--model-dir", type=Path, action="append", required=True,
+                        help="Directory to scan recursively; repeat for several catalogs")
+    parser.add_argument("--wait-for-model-dir", type=Path, action="append", default=[],
+                        help="Directory that will appear after a transfer; scanned after ready catalogs")
+    parser.add_argument("--wait-seconds", type=int, default=10800,
+                        help="Maximum wait per deferred directory (default: 10800 seconds)")
     parser.add_argument("--list", action="store_true", help="Show discovered and skipped files without running")
     parser.add_argument("--check", action="store_true", help="Validate catalog, suite, runtime and GPU without running")
     parser.add_argument("--runs", type=int, default=int(os.environ.get("RUNS", "1")))
@@ -499,8 +553,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 if __name__ == "__main__":
     arguments = build_parser().parse_args()
-    if arguments.runs < 1 or arguments.vram_margin_gib < 0 or not 1 <= arguments.port <= 65535:
-        raise SystemExit("runs must be positive, margin non-negative, and port within 1..65535")
+    if (arguments.runs < 1 or arguments.vram_margin_gib < 0 or arguments.wait_seconds < 0
+            or not 1 <= arguments.port <= 65535):
+        raise SystemExit("runs must be positive, margins/wait non-negative, and port within 1..65535")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", arguments.run_tag):
         raise SystemExit("run-tag must contain only letters, digits, dot, underscore or hyphen")
     try:
