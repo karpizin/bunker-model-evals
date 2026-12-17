@@ -13,6 +13,8 @@ not contain Bunker AI product, module, customer, or acceptance-test code.
 
 - **Bunker Benchmark v3/v3.1** — 20 outcome-oriented cases covering synthesis,
   agent execution, result validation, grounded retrieval, and code/operations.
+- **Bunker Tool Benchmark v4.0 design** — planned stateful, schema-aware and
+  long-context model evaluations; not yet runnable or ranked.
 - **Local model matrices** — speed, output integrity, knowledge, reasoning,
   planning, and quantization comparisons on Apple Silicon and AMD/Vulkan.
 - **Hosted references** — fixed-model comparisons with deterministic contract
@@ -23,6 +25,7 @@ not contain Bunker AI product, module, customer, or acceptance-test code.
   summaries, and explicit exclusion records.
 
 Start with the [benchmark catalogue](docs/benchmarks/README.md), the
+[v4.0 tool benchmark design](docs/benchmarks/BUNKER_BENCHMARK_V4_DESIGN.md), the
 [v3 methodology](docs/benchmarks/BUNKER_BENCHMARK_V3.md), the
 [v3.1 local-run guide](docs/benchmarks/BUNKER_BENCHMARK_V3_1_CATALOG_RUNS.md),
 [latest archived v3.1 ranking](docs/benchmarks/BUNKER_BENCHMARK_V3_1_RESCORE_20261028.md),

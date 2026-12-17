@@ -14,6 +14,7 @@ smoke:
 	$(PYTHON) scripts/benchmarking/publish_v3_results.py --help >/dev/null
 	$(PYTHON) scripts/benchmarking/rescore_bunker_benchmark_v3.py --help >/dev/null
 	$(PYTHON) scripts/benchmarking/run_v3_1_model_catalog.py --help >/dev/null
+	$(PYTHON) scripts/benchmarking/validate_v4_design.py >/dev/null
 
 public-audit:
 	$(PYTHON) scripts/public_repo_audit.py
