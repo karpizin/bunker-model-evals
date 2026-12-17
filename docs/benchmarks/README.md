@@ -3,6 +3,7 @@
 ## Current benchmark
 
 - [v4.0 tool benchmark design (not runnable yet)](BUNKER_BENCHMARK_V4_DESIGN.md)
+- [v4.0 research: skipped primary tool in archived v3.1 runs](BUNKER_BENCHMARK_V4_TIMEOUT_FALLBACK_AUDIT_20261217.md)
 - [Bunker Benchmark v3 methodology](BUNKER_BENCHMARK_V3.md)
 - [v3.1 local GGUF catalog runs and result lifecycle](BUNKER_BENCHMARK_V3_1_CATALOG_RUNS.md)
 - [Latest v3.1 semantic re-evaluation](BUNKER_BENCHMARK_V3_1_RESCORE_20261028.md)
