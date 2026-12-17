@@ -84,6 +84,57 @@ class ModelCatalogTest(unittest.TestCase):
         self.assertNotIn("--reasoning-budget", arguments)
         self.assertIn("--no-webui", arguments)
 
+    def test_named_export_is_idempotent_and_never_overwrites(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raw = root / "benchmark_v3_results.json"
+            raw.write_text('{"runs":[]}', encoding="utf-8")
+            semantic = root / "benchmark_v3_1_results.json"
+            payload = {
+                "generated_at": "first evaluation time",
+                "all_run_model_summary": [{
+                    "model": "Qwen4-35B-A3B-Q4_K_M", "runs": 1,
+                    "v3_1_mean_pct": 92.35, "eligible_runs": 1,
+                    "critical_mean": 0.0, "latency_mean_s": 123.45,
+                }],
+            }
+            semantic.write_text(json.dumps(payload), encoding="utf-8")
+            exports = root / "exports"
+            report = MODULE.export_results([raw], semantic, exports)
+            self.assertIn("qwen4-35b-a3b-q4-k-m__bunker-v3.1__", report.name)
+            self.assertIn("__score-92.35__eligible-1of1__", report.name)
+            self.assertTrue(report.with_suffix(".json").is_file())
+            self.assertTrue((exports / f"{report.stem}__raw-v3.json").is_file())
+            original_mtime = report.stat().st_mtime_ns
+
+            payload["generated_at"] = "second evaluation time"
+            semantic.write_text(json.dumps(payload), encoding="utf-8")
+            self.assertEqual(MODULE.export_results([raw], semantic, exports), report)
+            self.assertEqual(report.stat().st_mtime_ns, original_mtime)
+
+            report.write_text("tampered", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "refusing to overwrite"):
+                MODULE.export_results([raw], semantic, exports)
+
+    def test_combined_export_has_model_count_and_top_score(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first = root / "first.json"
+            second = root / "second.json"
+            first.write_text("first", encoding="utf-8")
+            second.write_text("second", encoding="utf-8")
+            semantic = root / "combined.json"
+            semantic.write_text(json.dumps({"all_run_model_summary": [
+                {"model": "A", "runs": 1, "v3_1_mean_pct": 80.0,
+                 "eligible_runs": 1, "critical_mean": 0.0, "latency_mean_s": 10.0},
+                {"model": "B", "runs": 1, "v3_1_mean_pct": 90.0,
+                 "eligible_runs": 0, "critical_mean": 1.0, "latency_mean_s": 20.0},
+            ]}), encoding="utf-8")
+            report = MODULE.export_results([first, second], semantic, root / "exports")
+            self.assertIn("all-2-models__bunker-v3.1__", report.name)
+            self.assertIn("__top-b-90.00__", report.name)
+            self.assertFalse((report.parent / f"{report.stem}__raw-v3.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

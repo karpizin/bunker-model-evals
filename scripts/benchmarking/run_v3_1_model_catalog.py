@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -252,6 +253,75 @@ def run_logged(command: list[str], log_path: Path) -> bool:
         return subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False).returncode == 0
 
 
+def _readable_slug(value: str, limit: int = 56) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:limit].rstrip("-") or "model"
+
+
+def _publish_immutable(path: Path, content: bytes) -> None:
+    """Atomically create an artifact; an existing different artifact is an error."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(prefix=".export-", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            if path.read_bytes() != content:
+                raise ValueError(f"Existing result differs; refusing to overwrite: {path}")
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def export_results(raw_paths: list[Path], semantic_path: Path, export_dir: Path) -> Path:
+    """Freeze a scored result with a content-derived, human-readable filename."""
+    scored = json.loads(semantic_path.read_text(encoding="utf-8"))
+    rows = scored.get("all_run_model_summary", [])
+    if not rows or len(rows) != len(raw_paths):
+        raise ValueError(f"Expected one v3.1 summary per model in {semantic_path}")
+    raw_contents = [path.read_bytes() for path in raw_paths]
+    raw_hashes = [hashlib.sha256(content).hexdigest() for content in raw_contents]
+    rubric_hash = hashlib.sha256(RUBRIC.read_bytes()).hexdigest()
+    rescorer_hash = hashlib.sha256(RESCORER.read_bytes()).hexdigest()
+    source_completed = datetime.fromtimestamp(
+        max(path.stat().st_mtime for path in raw_paths), timezone.utc
+    ).isoformat(timespec="seconds")
+    identity = {"raw_sha256": raw_hashes, "rubric_sha256": rubric_hash,
+                "rescorer_sha256": rescorer_hash}
+    artifact_id = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:12]
+    if len(rows) == 1:
+        row = rows[0]
+        label = _readable_slug(row["model"])
+        outcome = (f"score-{row['v3_1_mean_pct']:.2f}"
+                   f"__eligible-{row['eligible_runs']}of{row['runs']}")
+    else:
+        leader = max(rows, key=lambda row: row["v3_1_mean_pct"])
+        label = f"all-{len(rows)}-models"
+        outcome = f"top-{_readable_slug(leader['model'], 28)}-{leader['v3_1_mean_pct']:.2f}"
+    stem = f"{label}__bunker-v3.1__{source_completed[:10]}__{outcome}__{artifact_id}"
+    scored.pop("generated_at", None)
+    scored["export"] = {**identity, "source_completed_at_utc": source_completed,
+                        "raw_result_paths": [str(path) for path in raw_paths]}
+    json_content = (json.dumps(scored, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
+    lines = ["# Bunker Benchmark v3.1", "", f"Source completed (UTC): `{source_completed}`",
+             f"Models: **{len(rows)}**", "", "| Model | Runs | v3.1 score | Eligible | Critical failures | Mean latency |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for row in rows:
+        lines.append(f"| `{row['model']}` | {row['runs']} | {row['v3_1_mean_pct']:.2f}% | "
+                     f"{row['eligible_runs']}/{row['runs']} | {row['critical_mean']:.2f} | "
+                     f"{row['latency_mean_s']:.2f} s |")
+    lines += ["", "The score is quality, not throughput. See the JSON for per-case checks; "
+              "the raw v3 JSON keeps full answers and traces.", ""]
+    markdown_content = "\n".join(lines).encode()
+    _publish_immutable(export_dir / f"{stem}.json", json_content)
+    _publish_immutable(export_dir / f"{stem}.md", markdown_content)
+    if len(raw_contents) == 1:
+        _publish_immutable(export_dir / f"{stem}__raw-v3.json", raw_contents[0])
+    return export_dir / f"{stem}.md"
+
+
 def _record(writer: csv.writer, file: TextIO, model: str, state: str, detail: str) -> None:
     row = [datetime.now(timezone.utc).isoformat(timespec="seconds"), model, state, detail]
     writer.writerow(row)
@@ -283,6 +353,7 @@ def run(args: argparse.Namespace) -> int:
         return 0
 
     output = args.output_root.expanduser().resolve()
+    export_dir = (args.export_dir or output / "exports").expanduser().resolve()
     (output / "logs").mkdir(parents=True, exist_ok=True)
     lock = (output / "queue.lock").open("w")
     try:
@@ -371,8 +442,13 @@ def run(args: argparse.Namespace) -> int:
             if run_logged([sys.executable, str(RESCORER), "--suite", str(SUITE),
                            "--rubric", str(RUBRIC), "--input", str(result_path),
                            "--output-json", str(semantic_json), "--output-report", str(semantic_md)], rescore_log):
-                _record(writer, status, model.alias, "complete", str(semantic_json))
-                completed.append(result_path)
+                try:
+                    exported = export_results([result_path], semantic_json, export_dir)
+                    _record(writer, status, model.alias, "complete", str(exported))
+                    completed.append(result_path)
+                except (OSError, ValueError, KeyError) as error:
+                    _record(writer, status, model.alias, "export_failed", str(error))
+                    failures += 1
             else:
                 _record(writer, status, model.alias, "rescore_failed", str(rescore_log))
                 failures += 1
@@ -385,7 +461,12 @@ def run(args: argparse.Namespace) -> int:
             command += ["--output-json", str(output / "combined_v3_1_results.json"),
                         "--output-report", str(output / "combined_v3_1_report.md")]
             if run_logged(command, combined_log):
-                _record(writer, status, "queue", "ranking", str(output / "combined_v3_1_report.md"))
+                try:
+                    exported = export_results(completed, output / "combined_v3_1_results.json", export_dir)
+                    _record(writer, status, "queue", "ranking", str(exported))
+                except (OSError, ValueError, KeyError) as error:
+                    _record(writer, status, "queue", "export_failed", str(error))
+                    failures += 1
             else:
                 _record(writer, status, "queue", "ranking_failed", str(combined_log))
                 failures += 1
@@ -394,13 +475,21 @@ def run(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=("Run directories keep mutable resume files. Completed results are copied to "
+                "immutable, score-named exports; no GitHub or website publication is automatic."),
+    )
     parser.add_argument("--model-dir", type=Path, required=True, help="Directory to scan recursively for GGUF models")
     parser.add_argument("--list", action="store_true", help="Show discovered and skipped files without running")
     parser.add_argument("--check", action="store_true", help="Validate catalog, suite, runtime and GPU without running")
     parser.add_argument("--runs", type=int, default=int(os.environ.get("RUNS", "1")))
-    parser.add_argument("--run-tag", default="catalog")
+    parser.add_argument(
+        "--run-tag", default=datetime.now(timezone.utc).strftime("%Y%m%d"),
+        help="Run identity; defaults to today's UTC date. Set a new tag for another independent run today.",
+    )
     parser.add_argument("--output-root", type=Path, default=DEFAULT_WORK / "v3-1-results")
+    parser.add_argument("--export-dir", type=Path, help="Immutable named result files (default: OUTPUT_ROOT/exports)")
     parser.add_argument("--server-bin", type=Path, default=DEFAULT_WORK / "runtime/llama-server")
     parser.add_argument("--gpu-info", type=Path, default=Path("/sys/class/drm/card1/device"))
     parser.add_argument("--port", type=int, default=18131)
