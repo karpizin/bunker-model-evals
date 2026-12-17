@@ -195,11 +195,21 @@ def port_free(port: int) -> bool:
     import socket
 
     with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind(("127.0.0.1", port))
             return True
         except OSError:
             return False
+
+
+def wait_port_free(port: int, timeout: int = 90) -> bool:
+    deadline = time.monotonic() + timeout
+    while not port_free(port):
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(2)
+    return True
 
 
 def server_args(model: Model, binary: Path, port: int) -> list[str]:
@@ -441,7 +451,7 @@ def run(args: argparse.Namespace) -> int:
                     _record(writer, status, model.alias, "insufficient_vram", f"free={free} required={need}")
                     failures += 1
                     continue
-                if not port_free(args.port):
+                if not wait_port_free(args.port):
                     _record(writer, status, model.alias, "port_busy", str(args.port))
                     failures += 1
                     continue

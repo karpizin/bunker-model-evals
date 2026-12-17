@@ -1,9 +1,11 @@
 import importlib.util
 import json
+import socket
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/benchmarking/run_v3_1_model_catalog.py"
@@ -157,6 +159,21 @@ class ModelCatalogTest(unittest.TestCase):
             ])
             self.assertEqual(MODULE.run(arguments), 0)
             self.assertFalse(output.exists())
+
+    def test_waits_for_previous_model_to_release_test_port(self) -> None:
+        with patch.object(MODULE, "port_free", side_effect=[False, False, True]) as available:
+            with patch.object(MODULE.time, "sleep") as sleep:
+                self.assertTrue(MODULE.wait_port_free(18131, timeout=90))
+        self.assertEqual(available.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_port_check_rejects_a_live_listener(self) -> None:
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            self.assertFalse(MODULE.port_free(port))
+        self.assertTrue(MODULE.port_free(port))
 
 
 if __name__ == "__main__":
