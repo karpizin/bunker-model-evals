@@ -24,7 +24,8 @@ not contain Bunker AI product, module, customer, or acceptance-test code.
 
 Start with the [benchmark catalogue](docs/benchmarks/README.md), the
 [v3 methodology](docs/benchmarks/BUNKER_BENCHMARK_V3.md), the
-[latest v3.1 ranking](docs/benchmarks/BUNKER_BENCHMARK_V3_1_RESCORE_20261027.md),
+[v3.1 local-run guide](docs/benchmarks/BUNKER_BENCHMARK_V3_1_CATALOG_RUNS.md),
+[latest archived v3.1 ranking](docs/benchmarks/BUNKER_BENCHMARK_V3_1_RESCORE_20261028.md),
 and the [October 2026 raw-result bundle](docs/benchmarks/results/bunker-v3-public-results-20261027/README.md).
 
 ## Quick start

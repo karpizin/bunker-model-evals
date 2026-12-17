@@ -1,12 +1,19 @@
 # Bunker AI Benchmark Evaluation System
 
-This document provides a technical overview of how benchmark results are evaluated using the LLM-as-a-Judge framework.
+> Historical overview of the older LLM-as-a-Judge evaluations. This is **not**
+> the scoring system used by Bunker Benchmark v3/v3.1. For the current 20-case
+> deterministic runner, semantic rubric and local GGUF workflow, see
+> [v3 methodology](BUNKER_BENCHMARK_V3.md) and
+> [v3.1 catalog-run guide](BUNKER_BENCHMARK_V3_1_CATALOG_RUNS.md).
+
+This document records the historical LLM-as-a-Judge evaluation framework. Its
+model names and operational details are not a current deployment inventory.
 
 ## 1. Architecture: LLM-as-a-Judge
 To avoid the rigidity of exact string matching, we use high-tier models (Judges) to evaluate smaller models (Performers).
 
 ### Judge Rotation (Round-Robin)
-To ensure objectivity and mitigate individual model bias, judges are rotated for every test case. The current pool includes:
+The historical judge rotation recorded for this framework included:
 1. `x-ai/grok-4.1-fast`
 2. `openai/gpt-5-nano`
 3. `google/gemini-3-flash-preview`

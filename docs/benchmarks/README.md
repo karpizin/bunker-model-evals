@@ -3,6 +3,7 @@
 ## Current benchmark
 
 - [Bunker Benchmark v3 methodology](BUNKER_BENCHMARK_V3.md)
+- [v3.1 local GGUF catalog runs and result lifecycle](BUNKER_BENCHMARK_V3_1_CATALOG_RUNS.md)
 - [Latest v3.1 semantic re-evaluation](BUNKER_BENCHMARK_V3_1_RESCORE_20261028.md)
 - [October 2026 execution wave](BUNKER_BENCHMARK_V3_OCTOBER_WAVE_20261026.md)
 - [Public raw-result bundle](results/bunker-v3-public-results-20261027/README.md)
