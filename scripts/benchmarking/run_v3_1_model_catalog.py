@@ -8,6 +8,7 @@ import csv
 import fcntl
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -267,6 +268,10 @@ def _readable_slug(value: str, limit: int = 56) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:limit].rstrip("-") or "model"
 
 
+def _temperature_token(value: float) -> str:
+    return str(value).replace(".", "p")
+
+
 def _publish_immutable(path: Path, content: bytes) -> None:
     """Atomically create an artifact; an existing different artifact is an error."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -293,13 +298,17 @@ def export_results(raw_paths: list[Path], semantic_path: Path, export_dir: Path)
         raise ValueError(f"Expected one v3.1 summary per model in {semantic_path}")
     raw_contents = [path.read_bytes() for path in raw_paths]
     raw_hashes = [hashlib.sha256(content).hexdigest() for content in raw_contents]
+    temperatures = {float(json.loads(content)["settings"]["temperature"]) for content in raw_contents}
+    if len(temperatures) != 1:
+        raise ValueError("Cannot export a combined result with mixed temperatures")
+    temperature = temperatures.pop()
     rubric_hash = hashlib.sha256(RUBRIC.read_bytes()).hexdigest()
     rescorer_hash = hashlib.sha256(RESCORER.read_bytes()).hexdigest()
     source_completed = datetime.fromtimestamp(
         max(path.stat().st_mtime for path in raw_paths), timezone.utc
     ).isoformat(timespec="seconds")
     identity = {"raw_sha256": raw_hashes, "rubric_sha256": rubric_hash,
-                "rescorer_sha256": rescorer_hash}
+                "rescorer_sha256": rescorer_hash, "temperature": temperature}
     artifact_id = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:12]
     if len(rows) == 1:
         row = rows[0]
@@ -310,12 +319,14 @@ def export_results(raw_paths: list[Path], semantic_path: Path, export_dir: Path)
         leader = max(rows, key=lambda row: row["v3_1_mean_pct"])
         label = f"all-{len(rows)}-models"
         outcome = f"top-{_readable_slug(leader['model'], 28)}-{leader['v3_1_mean_pct']:.2f}"
-    stem = f"{label}__bunker-v3.1__{source_completed[:10]}__{outcome}__{artifact_id}"
+    stem = (f"{label}__bunker-v3.1__{source_completed[:10]}"
+            f"__temp-{_temperature_token(temperature)}__{outcome}__{artifact_id}")
     scored.pop("generated_at", None)
     scored["export"] = {**identity, "source_completed_at_utc": source_completed,
                         "raw_result_paths": [str(path) for path in raw_paths]}
     json_content = (json.dumps(scored, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
     lines = ["# Bunker Benchmark v3.1", "", f"Source completed (UTC): `{source_completed}`",
+             f"Temperature: `{temperature}`",
              f"Models: **{len(rows)}**", "", "| Model | Runs | v3.1 score | Eligible | Critical failures | Mean latency |",
              "|---|---:|---:|---:|---:|---:|"]
     for row in rows:
@@ -392,7 +403,7 @@ def run(args: argparse.Namespace) -> int:
     manifest = {
         "model_dirs": [str(path) for path in roots],
         "wait_for_model_dirs": [str(path) for path in pending_dirs],
-        "suite_signature": suite_signature,
+        "suite_signature": suite_signature, "temperature": args.temperature,
         "suite": str(SUITE), "rubric": str(RUBRIC), "runs": args.runs,
         "models": [{"alias": item.alias, "files": [str(path) for path in item.files],
                     "bytes": item.size, "fingerprint": item.fingerprint,
@@ -435,7 +446,8 @@ def run(args: argparse.Namespace) -> int:
                 continue
             model = models[index]
             index += 1
-            run_id = f"v3-1-{model.slug}-{suite_signature}-{args.run_tag}"
+            run_id = (f"v3-1-temp-{_temperature_token(args.temperature)}-"
+                      f"{model.slug}-{suite_signature}-{args.run_tag}")
             result_dir = output / run_id
             result_path = result_dir / "benchmark_v3_results.json"
             semantic_json = result_dir / "benchmark_v3_1_results.json"
@@ -471,7 +483,7 @@ def run(args: argparse.Namespace) -> int:
                         command = [sys.executable, str(RUNNER), "--suite", str(SUITE),
                                    "--api-url", f"http://127.0.0.1:{args.port}/v1/chat/completions",
                                    "--model", model.alias, "--runs", str(args.runs),
-                                   "--temperature", "0.05", "--max-tokens", "8192",
+                                   "--temperature", str(args.temperature), "--max-tokens", "8192",
                                    "--case-timeout", "600", "--output-dir", str(output),
                                    "--run-id", run_id, "--resume"]
                         if not run_logged(command, bench_log):
@@ -548,6 +560,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--list", action="store_true", help="Show discovered and skipped files without running")
     parser.add_argument("--check", action="store_true", help="Validate catalog, suite, runtime and GPU without running")
     parser.add_argument("--runs", type=int, default=int(os.environ.get("RUNS", "1")))
+    parser.add_argument("--temperature", type=float, default=0.05,
+                        help="Sampling temperature; stored separately by run and export (default: 0.05)")
     parser.add_argument(
         "--run-tag", default=datetime.now(timezone.utc).strftime("%Y%m%d"),
         help="Run identity; defaults to today's UTC date. Set a new tag for another independent run today.",
@@ -564,8 +578,9 @@ def build_parser() -> argparse.ArgumentParser:
 if __name__ == "__main__":
     arguments = build_parser().parse_args()
     if (arguments.runs < 1 or arguments.vram_margin_gib < 0 or arguments.wait_seconds < 0
+            or not math.isfinite(arguments.temperature) or not 0 <= arguments.temperature <= 2
             or not 1 <= arguments.port <= 65535):
-        raise SystemExit("runs must be positive, margins/wait non-negative, and port within 1..65535")
+        raise SystemExit("runs must be positive, temperature within 0..2, margins/wait non-negative, and port within 1..65535")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", arguments.run_tag):
         raise SystemExit("run-tag must contain only letters, digits, dot, underscore or hyphen")
     try:

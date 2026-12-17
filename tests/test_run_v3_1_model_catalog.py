@@ -90,7 +90,7 @@ class ModelCatalogTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             raw = root / "benchmark_v3_results.json"
-            raw.write_text('{"runs":[]}', encoding="utf-8")
+            raw.write_text('{"settings":{"temperature":0.05},"runs":[]}', encoding="utf-8")
             semantic = root / "benchmark_v3_1_results.json"
             payload = {
                 "generated_at": "first evaluation time",
@@ -104,6 +104,7 @@ class ModelCatalogTest(unittest.TestCase):
             exports = root / "exports"
             report = MODULE.export_results([raw], semantic, exports)
             self.assertIn("qwen4-35b-a3b-q4-k-m__bunker-v3.1__", report.name)
+            self.assertIn("__temp-0p05__", report.name)
             self.assertIn("__score-92.35__eligible-1of1__", report.name)
             self.assertTrue(report.with_suffix(".json").is_file())
             self.assertTrue((exports / f"{report.stem}__raw-v3.json").is_file())
@@ -123,8 +124,8 @@ class ModelCatalogTest(unittest.TestCase):
             root = Path(temporary)
             first = root / "first.json"
             second = root / "second.json"
-            first.write_text("first", encoding="utf-8")
-            second.write_text("second", encoding="utf-8")
+            first.write_text('{"settings":{"temperature":0.1},"runs":[{"model":"A"}]}', encoding="utf-8")
+            second.write_text('{"settings":{"temperature":0.1},"runs":[{"model":"B"}]}', encoding="utf-8")
             semantic = root / "combined.json"
             semantic.write_text(json.dumps({"all_run_model_summary": [
                 {"model": "A", "runs": 1, "v3_1_mean_pct": 80.0,
@@ -134,8 +135,12 @@ class ModelCatalogTest(unittest.TestCase):
             ]}), encoding="utf-8")
             report = MODULE.export_results([first, second], semantic, root / "exports")
             self.assertIn("all-2-models__bunker-v3.1__", report.name)
+            self.assertIn("__temp-0p1__", report.name)
             self.assertIn("__top-b-90.00__", report.name)
             self.assertFalse((report.parent / f"{report.stem}__raw-v3.json").exists())
+            second.write_text('{"settings":{"temperature":0.05},"runs":[{"model":"B"}]}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "mixed temperatures"):
+                MODULE.export_results([first, second], semantic, root / "exports")
 
     def test_multiple_catalogs_and_deferred_directory_check_without_running(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
